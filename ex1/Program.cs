@@ -54,11 +54,10 @@ class Program
     }
     static string? ReadWordWithTimer(int timeLimit)
     {
-        Stopwatch timer = Stopwatch.StartNew();
+        DateTime timeFinish = DateTime.Now.AddSeconds(timeLimit);
         string input = (Console.ReadLine() ?? "").Trim().ToLower();
-        timer.Stop();
 
-        if(timer.Elapsed.TotalSeconds > timeLimit || string.IsNullOrEmpty(input))
+        if(DateTime.Now >= timeFinish || string.IsNullOrEmpty(input))
         {
             return null;
         }

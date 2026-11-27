@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 
 class Program
 {
@@ -77,8 +78,7 @@ class Program
         List<char> letters = new List<char>(startWord);
         foreach(char letter in newword)
         {
-            if(!letters.Remove(letter))
-            {
+            if(!(newword.Count( c => c == letter) == startWord.Count(c => c == letter))) {
                 return false;
             }
         }

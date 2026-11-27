@@ -9,7 +9,7 @@ class Program
         string startWord = GetStartWord();
         List<string> words = new List<string>{ startWord };
 
-        int timeLimit = 15;
+        int timeLimit = 15000;
         Console.Clear();
         Console.WriteLine($"Игра началась! Начальное слово: {startWord.ToUpper()}. Каждый ход - 15 секунд!");
 
@@ -54,13 +54,18 @@ class Program
     }
     static string? ReadWordWithTimer(int timeLimit)
     {
-        DateTime timeFinish = DateTime.Now.AddSeconds(timeLimit);
+        var timer = new System.Timers.Timer();
+        timer.Interval = timeLimit;
+        timer.AutoReset = false;
+        timer.Start();
         string input = (Console.ReadLine() ?? "").Trim().ToLower();
 
-        if(DateTime.Now >= timeFinish || string.IsNullOrEmpty(input))
+        if(!timer.Enabled || string.IsNullOrEmpty(input))
         {
             return null;
         }
+        timer.Stop();
+        timer.Dispose();
         return input;
     }
     static bool CanFormWord(string newword, string startWord)

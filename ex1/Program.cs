@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
+using System.Xml.Linq;
 
 class Program
 {
@@ -39,7 +40,7 @@ class Program
             {
                 Console.WriteLine($"Составьте слово из букв первоначального (ход игрока 2: {secondPlayerName}): {startWord}");
             }
-            string? newword = ReadWordWithTimer(timeLimit);
+            string? newword = ReadWordWithTimer(timeLimit, words, firstPlayerName, secondPlayerName);
 
             if( newword == null )
             {
@@ -80,6 +81,10 @@ class Program
     {
         while(true)
         {
+            Console.WriteLine("Вы можете использовать специальные команды во время игры: " +
+                "'/show-words' - показывает использованные слова в этой игре; " +
+                "'/score' – показывает общий счет по играм для текущих игроков" +
+                "'/total-score' – показать общий счет для всех игроков");
             Console.WriteLine("Введите начальное слово (от 8 до 30 символов): ");
             string input =  (Console.ReadLine() ?? "").Trim().ToLower();
 
@@ -91,21 +96,58 @@ class Program
             Console.WriteLine("Ошибка размерности слова!\n");
         }
     }
-    static string? ReadWordWithTimer(int timeLimit)
+    static string? ReadWordWithTimer(int timeLimit, List<string> words, string namePlayer1, string namePlayer2)
     {
-        var timer = new System.Timers.Timer();
-        timer.Interval = timeLimit;
-        timer.AutoReset = false;
-        timer.Start();
-        string input = (Console.ReadLine() ?? "").Trim().ToLower();
-
-        if(!timer.Enabled || string.IsNullOrEmpty(input))
+        while(true)
         {
-            return null;
+            var timer = new System.Timers.Timer();
+            timer.Interval = timeLimit;
+            timer.AutoReset = false;
+            timer.Start();
+            string input = (Console.ReadLine() ?? "").Trim().ToLower();
+
+            if (!timer.Enabled || string.IsNullOrEmpty(input))
+            {
+                return null;
+            }
+            if (input == "/show-words")
+            {
+                foreach (string word in words)
+                {
+                    Console.WriteLine($"{word}");
+                }
+                Console.WriteLine($"Составьте слово из букв первоначального:");
+                continue;
+            }
+            if (input == "/score")
+            {
+                List<Player>? players = new List<Player>();
+                string jsonFromFile = File.ReadAllText("players.json");
+                players = JsonSerializer.Deserialize<List<Player>>(jsonFromFile);
+                Player? firstPlayer = players.FirstOrDefault(p => p.name == namePlayer1);
+                Player? secondPlayer = players.FirstOrDefault(p => p.name == namePlayer2);
+                Console.WriteLine($"Текщиуй счет для игрока 1: {firstPlayer.score}, для игрока 2: {secondPlayer.score}");
+                Console.WriteLine($"Составьте слово из букв первоначального:");
+                continue;
+            }
+            if(input == "/total-score")
+            {
+                List<Player>? players = new List<Player>();
+                string jsonFromFile = File.ReadAllText("players.json");
+                players = JsonSerializer.Deserialize<List<Player>>(jsonFromFile);
+                foreach(Player player in players)
+                {
+                    Console.WriteLine($"Счет игрока {player.name}: {player.score}");
+                }
+                Console.WriteLine($"Составьте слово из букв первоначального:");
+            }
+            if (input != "/show-words" && input != "/score" && input != "/total-score")
+            {
+                timer.Stop();
+                timer.Dispose();
+                return input;
+            }
         }
-        timer.Stop();
-        timer.Dispose();
-        return input;
     }
     static bool CanFormWord(string newword, string startWord)
     {
